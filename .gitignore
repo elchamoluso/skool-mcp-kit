@@ -1,0 +1,20 @@
+# Sesión / cookies del server (viven en ~/.skool-mcp/, NUNCA aquí)
+.skool-mcp/
+session.json
+*state*.json
+skool-state*.json
+browser-profile/
+
+# Datos reales de la comunidad (cachés de análisis) — NUNCA al repo
+skool_events*.json
+skool_feed*.json
+events*.json
+feed*.json
+!examples/calendar.sample.json
+!examples/feed.sample.json
+
+# Node / sistema
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

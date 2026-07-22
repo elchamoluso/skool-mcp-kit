@@ -1,0 +1,24 @@
+[
+  {
+    "id": "post-0001",
+    "slug": "bienvenida-a-la-comunidad",
+    "title": "Bienvenida a la comunidad",
+    "content": "Preséntate: cuéntanos quién eres y qué quieres conseguir.",
+    "upvotes": 512,
+    "comments": 8191,
+    "pinned": true,
+    "createdAt": "2025-02-11T10:00:00Z",
+    "url": "https://www.skool.com/ailinkvip/bienvenida-a-la-comunidad"
+  },
+  {
+    "id": "post-0002",
+    "slug": "nueva-actualizacion-classroom",
+    "title": "Nueva actualización en Classroom",
+    "content": "Hemos publicado nuevo contenido y una mejora en la entrega.",
+    "upvotes": 100,
+    "comments": 92,
+    "pinned": false,
+    "createdAt": "2026-06-26T09:00:00Z",
+    "url": "https://www.skool.com/ailinkvip/nueva-actualizacion-classroom"
+  }
+]

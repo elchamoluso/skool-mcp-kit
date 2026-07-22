@@ -1,0 +1,13 @@
+{
+  "//": "Claude Desktop: usa la ruta ABSOLUTA a node (las apps GUI no heredan el PATH del shell). Sustituye <RUTA_ABSOLUTA_NODE> por `command -v node`.",
+  "mcpServers": {
+    "skool": {
+      "command": "<RUTA_ABSOLUTA_NODE>",
+      "args": ["/home/elchamoluso/dev/skool-mcp-kit/skool-mcp-server.js"],
+      "env": {
+        "SKOOL_COMMUNITY": "ailinkvip",
+        "SKOOL_SESSION_FILE": "/home/elchamoluso/.skool-mcp/session.json"
+      }
+    }
+  }
+}

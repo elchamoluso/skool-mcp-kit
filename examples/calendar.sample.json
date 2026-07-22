@@ -1,0 +1,24 @@
+[
+  {
+    "id": "evt-0001",
+    "occurrenceId": "1782313200",
+    "title": "🟢 Win Semanal (No live)",
+    "description": "Comparte tu Win de la semana en un post en la comunidad.",
+    "start": "2026-07-24T11:00:00+02:00",
+    "end": "2026-07-24T12:00:00+02:00",
+    "timezone": "Europe/Madrid",
+    "location": null,
+    "url": "https://www.skool.com/ailinkvip/calendar"
+  },
+  {
+    "id": "evt-0002",
+    "occurrenceId": "1782399600",
+    "title": "🔷 Soporte IA",
+    "description": "Sesión de soporte técnico: repaso de conceptos básicos, intermedios y avanzados.",
+    "start": "2026-07-28T19:00:00+02:00",
+    "end": "2026-07-28T20:00:00+02:00",
+    "timezone": "Europe/Madrid",
+    "location": { "type": 5, "info": "call-handle-demo" },
+    "url": "https://www.skool.com/ailinkvip/calendar"
+  }
+]

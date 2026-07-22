@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "skool": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/home/elchamoluso/dev/skool-mcp-kit/skool-mcp-server.js"],
+      "env": {
+        "SKOOL_COMMUNITY": "ailinkvip",
+        "SKOOL_SESSION_FILE": "/home/elchamoluso/.skool-mcp/session.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "skool-mcp-kit",
+  "version": "0.1.0",
+  "description": "MCP server + Claude Code skill para operar y analizar una comunidad de Skool (calendario, feed, miembros, classroom, publicar) vía la sesión del usuario. Cero dependencias.",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "bin": {
+    "skool-mcp-server": "./skool-mcp-server.js",
+    "skool-session": "./bin/skool-session.js"
+  },
+  "scripts": {
+    "status": "node bin/skool-session.js status"
+  },
+  "license": "MIT"
+}
