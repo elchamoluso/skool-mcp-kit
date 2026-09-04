@@ -47,7 +47,13 @@ Las **escrituras exigen `confirm:true`** (gate en el server) además de los guar
 
 ## CLI de sesión (`bin/skool-session.js`)
 
-`seed --from <state>` · `status` · `login` (navegador headed → re-siembra y refresca el `aws-waf-token`) · `logout`.
+`seed --from <state>` · `status` · `login` (navegador headed → re-siembra y refresca el `aws-waf-token`) ·
+`refresh` (re-siembra desde el perfil ya logueado, **sin abrir navegador**) · `logout`.
+
+> La captura de cookies prueba `cookies get --json` y, si no trae `auth_token`, cae a `state save`.
+> Hace falta: con el navegador cerrado, `agent-browser 0.33.2` devuelve `success:true` con **cero
+> cookies**, y sin `--json` imprime texto plano sin dominio. `refresh` sirve cuando solo caducó el
+> `aws-waf-token` y el perfil sigue logueado; si tampoco eso basta, `login`.
 
 ## Sesión caducada / bloqueo del WAF
 

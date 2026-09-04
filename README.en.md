@@ -17,6 +17,7 @@ git clone https://github.com/elchamoluso/skool-mcp-kit.git && cd skool-mcp-kit
 bash install.sh
 node bin/skool-session.js seed --from <storageState.json>   # or: node bin/skool-session.js login
 node bin/skool-session.js status
+#   or: node bin/skool-session.js refresh                    # re-seed from the logged-in browser profile, no window
 # Restart Claude Code to load the MCP server.
 ```
 

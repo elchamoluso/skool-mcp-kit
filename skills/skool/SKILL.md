@@ -28,7 +28,9 @@ El server usa la sesión de navegador del usuario (cookies de Skool, incl. `auth
 node ~/dev/skool-mcp-kit/bin/skool-session.js seed --from <storageState.json>
 # Verificar la sesión:
 node ~/dev/skool-mcp-kit/bin/skool-session.js status
-# Re-login cuando caduque (abre navegador headed, acuña un aws-waf-token fresco y re-siembra):
+# Si solo caducó el aws-waf-token y el perfil del navegador sigue logueado (no abre ventana):
+node ~/dev/skool-mcp-kit/bin/skool-session.js refresh
+# Re-login cuando caduque de verdad (abre navegador headed, acuña un aws-waf-token fresco y re-siembra):
 node ~/dev/skool-mcp-kit/bin/skool-session.js login
 ```
 
