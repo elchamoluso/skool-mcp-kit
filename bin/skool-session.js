@@ -122,19 +122,30 @@ async function main() {
         const password = readPassword(pwFile);
         const codeCommand = process.env.SKOOL_CODE_COMMAND || null;
 
-        console.log('Abriendo navegador headless en la pantalla de login…');
+        console.log('Abriendo navegador headless…');
+        execFileSync('agent-browser', ['--profile', BROWSER_PROFILE, 'open', 'https://www.skool.com/'], { stdio: 'ignore' });
+        // Un perfil que YA tiene sesión redirige /login al feed y entonces no hay formulario que
+        // rellenar. Y `--auto` existe justo para renovar, o sea que casi siempre se ejecuta con la
+        // sesión vieja todavía viva. Se limpian las cookies del perfil para entrar de verdad y que
+        // el token que salga sea nuevo. La sesión guardada en session.json no se toca hasta que el
+        // login funciona: si falla, se conserva la que ya había.
+        execFileSync('agent-browser', ['--profile', BROWSER_PROFILE, 'cookies', 'clear'], { stdio: 'ignore' });
         execFileSync('agent-browser', ['--profile', BROWSER_PROFILE, 'open', 'https://www.skool.com/login'], { stdio: 'ignore' });
         const cdpUrl = execFileSync('agent-browser', ['--profile', BROWSER_PROFILE, 'get', 'cdp-url'], { encoding: 'utf-8' }).trim();
+
+        let cookiesNuevas = null;
         try {
           const r = await autoLogin({ cdpUrl, email, password, codeCommand, log: (m) => console.log(`  · ${m}`) });
           console.log(`✓ Login completado${r.usedCode ? ' (con código del correo)' : ''} — la app quedó en ${r.path}`);
+          cookiesNuevas = readCookiesFromProfile();      // con el navegador aún vivo
         } finally {
-          try {
-            const names = seedFromCookieArray(readCookiesFromProfile(), community);
-            console.log(`✓ Sesión sembrada (cookies: ${names.join(', ')}).`);
-          } catch (e) { console.error(`  No pude sembrar la sesión: ${e.message}`); }
-          execFileSync('agent-browser', ['close', '--all'], { stdio: 'ignore' });
+          // `close` sin `--all`: cerrar todas las sesiones se llevaría por delante cualquier otra
+          // automatización de navegador de la máquina. Y va envuelto para no tapar el error real.
+          try { execFileSync('agent-browser', ['--profile', BROWSER_PROFILE, 'close'], { stdio: 'ignore' }); } catch { /* da igual */ }
         }
+        // Sembrar SOLO si el login fue bien; si esto revienta, que se vea, y no un «✓» mentiroso.
+        const names = seedFromCookieArray(cookiesNuevas, community);
+        console.log(`✓ Sesión sembrada (cookies: ${names.join(', ')}).`);
         const exp = tokenExpiry(loadSession().cookies);
         if (exp) console.log(`  auth_token: válido hasta ${exp.expiresAt.toISOString().slice(0,10)} (${exp.daysLeft} días).`);
         break;

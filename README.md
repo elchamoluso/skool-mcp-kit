@@ -87,8 +87,13 @@ de auth y solo los acepta del formulario real. Así que `--auto` abre el navegad
 `#email` y `#password` por **CDP** y pulsa el botón, que es exactamente lo que hace una persona.
 
 La contraseña se lee de fichero y viaja **dentro del mensaje CDP**: no aparece en `ps`, ni en el
-historial, ni en el entorno. Nunca se acepta por flag. Requiere `WebSocket` global (**Node ≥ 21**);
-el resto del kit sigue en Node ≥ 18.
+historial, ni en el entorno. Nunca se acepta por flag. Requiere `WebSocket` global (**Node ≥ 22**; en
+la 21 va detrás de `--experimental-websocket`); el resto del kit sigue en Node ≥ 18.
+
+`--auto` **limpia las cookies del perfil** antes de entrar: un perfil con sesión viva redirige
+`/login` al feed y no habría formulario que rellenar, y el sentido de `--auto` es justo renovar
+mientras la sesión vieja aún vale. `session.json` no se toca hasta que el login funciona: si falla,
+se conserva la sesión anterior.
 
 Ante un rechazo de Skool (contraseña incorrecta, cuenta bloqueada, demasiados intentos) **para y lo
 dice**: no reintenta, porque insistir en un login es lo que bloquea una cuenta.
@@ -102,11 +107,13 @@ No hay que adivinar cuándo toca renovar.
 | Síntoma | Qué es | Qué hacer |
 |---|---|---|
 | `status` avisa de que quedan pocos días, o `token_valid:false` | El JWT llegó a su año | `login` (navegador headed, login manual) |
-| Una lectura devuelve **403** | El WAF plantó un challenge | `refresh` primero (headless, sin ventana); si sigue, `login` |
+| Una lectura devuelve **403** | El WAF plantó un challenge | `login` (o `login --auto`): hace falta **navegar** para que el navegador acuñe un `aws-waf-token` nuevo |
 | Redirect a `/login` en una ruta SSR | La sesión no vale para esa comunidad | `status` para confirmar, y `login` |
 
-`refresh` no abre ventana: relee el perfil persistente de `~/.skool-mcp/browser-profile`, que
-conserva la sesión entre reinicios. Solo hace falta `login` cuando ese perfil también ha caducado.
+**Qué hace y qué NO hace `refresh`:** recopia al `session.json` las cookies que ya están en el perfil
+de `~/.skool-mcp/browser-profile`. **No navega**, así que no puede acuñar un `aws-waf-token` fresco:
+sirve cuando el `session.json` se quedó desincronizado del perfil, no para levantar un bloqueo del
+WAF. Para eso hay que entrar: `login` o `login --auto`.
 
 ## Créditos
 

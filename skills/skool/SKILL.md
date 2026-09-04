@@ -38,7 +38,8 @@ node ~/dev/skool-mcp-kit/bin/skool-session.js login --auto --email <correo>
 
 **Cuánto dura:** `skool_status` devuelve `sesionCaduca` y `diasRestantes` — el `auth_token` es un JWT
 de **un año**, y con él solo ya autentica (medido el 2026-09-04: las lecturas van sin `aws-waf-token`).
-Ante un **403** prueba `refresh` (headless); `login` solo si eso no basta o si el JWT llegó a su año.
+Ante un **403** hay que **navegar** para acuñar un `aws-waf-token` nuevo: `login` o `login --auto`.
+`refresh` NO sirve para eso — solo recopia al session.json las cookies que ya están en el perfil.
 Tras (re)sembrar, **reinicia la sesión de Claude Code** para que cargue el server.
 
 ## Herramientas MCP (11) — mapa
@@ -108,7 +109,7 @@ Acota `limit`/`next` a lo que se pida; no traigas comentarios (`with_comments:fa
 ## Solución de problemas
 
 - **"Sesión inválida" / redirect a login / status token_valid:false:** re-autentica con `bin/skool-session.js login`, luego `status`.
-- **Bloqueo del WAF (403):** corre `bin/skool-session.js refresh` (headless, re-siembra del perfil); si el 403 sigue, `login`, que acuña un `aws-waf-token` fresco con navegador real.
+- **Bloqueo del WAF (403):** corre `bin/skool-session.js login --auto` (o `login`): solo navegando con un navegador real se acuña un `aws-waf-token` nuevo. `refresh` no navega y no lo arregla.
 - **`buildId` cambió (deploy de Skool):** el server lo re-scrapea solo; si algo da 404 puntual, reintenta.
 - **api2 "action not permitted":** eres miembro (no admin) — algunas rutas de api2 son de admin; las lecturas van por SSR y funcionan.
 
