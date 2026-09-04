@@ -54,12 +54,44 @@ Las **escrituras exigen `confirm:true`** (gate en el server) además de los guar
 ## CLI de sesión (`bin/skool-session.js`)
 
 `seed --from <state>` · `status` · `login` (navegador headed → re-siembra y refresca el `aws-waf-token`) ·
-`refresh` (re-siembra desde el perfil ya logueado, **sin abrir navegador**) · `logout`.
+**`login --auto`** (desatendido, ver abajo) · `refresh` (re-siembra desde el perfil ya logueado, **sin
+abrir navegador**) · `logout`.
 
 > La captura de cookies prueba `cookies get --json` y, si no trae `auth_token`, cae a `state save`.
 > Hace falta: con el navegador cerrado, `agent-browser 0.33.2` devuelve `success:true` con **cero
 > cookies**, y sin `--json` imprime texto plano sin dominio. `refresh` sirve cuando solo caducó el
 > `aws-waf-token` y el perfil sigue logueado; si tampoco eso basta, `login`.
+
+## Login desatendido (`login --auto`)
+
+Para que la sesión se renueve **sin que nadie teclee nada**, ni siquiera una vez al año:
+
+```bash
+# La contraseña, una vez y en un terminal aparte (no pasa por argv ni por el historial):
+read -rs -p "Contraseña de Skool: " P && printf '%s' "$P" > ~/secrets/skool.password \
+  && chmod 600 ~/secrets/skool.password && unset P
+
+node bin/skool-session.js login --auto --email tu@correo.com
+```
+
+| Variable | Para qué |
+|---|---|
+| `SKOOL_EMAIL` | El correo de la cuenta (alternativa a `--email`) |
+| `SKOOL_PASSWORD_FILE` | Dónde está la contraseña (def `~/secrets/skool.password`) |
+| `SKOOL_CODE_COMMAND` | Comando cuyo **stdout es el código de verificación**, por si Skool lo pide. Se reintenta durante ~1 min mientras llega el correo |
+
+**Cómo funciona, y por qué así.** Medido el 2026-09-04 contra la API real: `POST /auth/login` y
+`/auth/login-with-code-init` devuelven **403 del WAF** desde fuera del navegador —y también desde un
+`fetch` inyectado en la página—, mientras que los GET de la misma API sí pasan. El WAF guarda los POST
+de auth y solo los acepta del formulario real. Así que `--auto` abre el navegador **headless**, rellena
+`#email` y `#password` por **CDP** y pulsa el botón, que es exactamente lo que hace una persona.
+
+La contraseña se lee de fichero y viaja **dentro del mensaje CDP**: no aparece en `ps`, ni en el
+historial, ni en el entorno. Nunca se acepta por flag. Requiere `WebSocket` global (**Node ≥ 21**);
+el resto del kit sigue en Node ≥ 18.
+
+Ante un rechazo de Skool (contraseña incorrecta, cuenta bloqueada, demasiados intentos) **para y lo
+dice**: no reintenta, porque insistir en un login es lo que bloquea una cuenta.
 
 ## Sesión caducada / bloqueo del WAF
 

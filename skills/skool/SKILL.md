@@ -32,6 +32,8 @@ node ~/dev/skool-mcp-kit/bin/skool-session.js status
 node ~/dev/skool-mcp-kit/bin/skool-session.js refresh
 # Re-login cuando caduque de verdad (abre navegador headed, acuña un aws-waf-token fresco y re-siembra):
 node ~/dev/skool-mcp-kit/bin/skool-session.js login
+# Y si está configurado el login desatendido (contraseña en ~/secrets), sin humano:
+node ~/dev/skool-mcp-kit/bin/skool-session.js login --auto --email <correo>
 ```
 
 **Cuánto dura:** `skool_status` devuelve `sesionCaduca` y `diasRestantes` — el `auth_token` es un JWT

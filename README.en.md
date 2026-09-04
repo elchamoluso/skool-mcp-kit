@@ -35,6 +35,12 @@ Writes are gated in the server (`confirm:true`) plus the skill's guardrails: per
 
 ## Session expiry / WAF block
 
+**Unattended renewal:** `node bin/skool-session.js login --auto --email you@example.com` drives the real
+login form headless over CDP (the WAF rejects `POST /auth/login` from outside the browser, so the form
+is the only way). The password is read from `~/secrets/skool.password` and travels inside the CDP
+message — never in argv, the environment, or shell history. Set `SKOOL_CODE_COMMAND` to a command whose
+stdout is the emailed verification code if Skool asks for one. Needs Node ≥ 21 (global `WebSocket`).
+
 `status` and the `skool_status` tool report **how long the session is good for** (`sesionCaduca`,
 `diasRestantes`), read from the JWT's `exp` without touching the network, and warn below 30 days.
 On a 403, run `refresh` first (headless, no window); only if that fails run
