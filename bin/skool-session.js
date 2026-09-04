@@ -123,14 +123,10 @@ async function main() {
         const codeCommand = process.env.SKOOL_CODE_COMMAND || null;
 
         console.log('Abriendo navegador headless…');
+        // Solo se abre skool.com: de invalidar la sesión previa (borrando ÚNICAMENTE `auth_token`, no
+        // el tarro entero) y de navegar al formulario se encarga autoLogin. `session.json` no se toca
+        // hasta que el login funciona: si falla, se conserva la sesión que ya había.
         execFileSync('agent-browser', ['--profile', BROWSER_PROFILE, 'open', 'https://www.skool.com/'], { stdio: 'ignore' });
-        // Un perfil que YA tiene sesión redirige /login al feed y entonces no hay formulario que
-        // rellenar. Y `--auto` existe justo para renovar, o sea que casi siempre se ejecuta con la
-        // sesión vieja todavía viva. Se limpian las cookies del perfil para entrar de verdad y que
-        // el token que salga sea nuevo. La sesión guardada en session.json no se toca hasta que el
-        // login funciona: si falla, se conserva la que ya había.
-        execFileSync('agent-browser', ['--profile', BROWSER_PROFILE, 'cookies', 'clear'], { stdio: 'ignore' });
-        execFileSync('agent-browser', ['--profile', BROWSER_PROFILE, 'open', 'https://www.skool.com/login'], { stdio: 'ignore' });
         const cdpUrl = execFileSync('agent-browser', ['--profile', BROWSER_PROFILE, 'get', 'cdp-url'], { encoding: 'utf-8' }).trim();
 
         let cookiesNuevas = null;

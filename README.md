@@ -90,10 +90,17 @@ La contraseña se lee de fichero y viaja **dentro del mensaje CDP**: no aparece 
 historial, ni en el entorno. Nunca se acepta por flag. Requiere `WebSocket` global (**Node ≥ 22**; en
 la 21 va detrás de `--experimental-websocket`); el resto del kit sigue en Node ≥ 18.
 
-`--auto` **limpia las cookies del perfil** antes de entrar: un perfil con sesión viva redirige
-`/login` al feed y no habría formulario que rellenar, y el sentido de `--auto` es justo renovar
-mientras la sesión vieja aún vale. `session.json` no se toca hasta que el login funciona: si falla,
-se conserva la sesión anterior.
+`--auto` borra **solo la cookie `auth_token`** antes de entrar, nunca el tarro entero: un perfil con
+sesión viva redirige `/login` al feed y no habría formulario que rellenar, y el sentido de `--auto` es
+justo renovar mientras la sesión vieja aún vale. Se borra solo esa porque tirar todas las cookies se
+lleva por delante el `aws-waf-token`, el `client_id` y la telemetría de visitas anteriores: cada
+renovación se presentaría como un dispositivo recién nacido conducido por CDP, que es lo que dispara
+el código de verificación y lo que sube la puntuación del antifraude. `session.json` no se toca hasta
+que el login funciona: si falla, se conserva la sesión anterior.
+
+**Un login nuevo no invalida el anterior** (comprobado el 2026-09-04: el token viejo seguía
+autenticando después). Por eso se puede ensayar el flujo contra un perfil temporal sin tocar la
+sesión que esté en uso — útil para enterarse de que el formulario cambió *antes* de necesitarlo.
 
 Ante un rechazo de Skool (contraseña incorrecta, cuenta bloqueada, demasiados intentos) **para y lo
 dice**: no reintenta, porque insistir en un login es lo que bloquea una cuenta.
