@@ -8,7 +8,13 @@ Servidor **MCP** + **skill** de Claude Code para operar y analizar tu comunidad 
 
 - **Lectura (primaria):** rutas SSR de Next.js `www.skool.com/_next/data/{buildId}/…json` con las cookies de sesión (`self` poblado = autenticado). El `buildId` se scrapea en vivo.
 - **api2.skool.com:** búsqueda de miembros, comentarios de un post, metadata pública y las **escrituras** (`POST /posts`, `POST /comments`).
-- **Auth:** cookies `auth_token` (JWT, ~1 año) + `client_id` + `aws-waf-token` (~3 días, lo acuña un navegador). Guardadas en `~/.skool-mcp/session.json` (chmod 600), nunca en el repo.
+- **Auth:** cookies de Skool en `~/.skool-mcp/session.json` (chmod 600), nunca en el repo. La que
+  autentica es **`auth_token`**, un JWT que **dura un año** (su claim `exp`; medido el 2026-09-04,
+  exactamente 365 días desde el login). `client_id` y `aws-waf-token` acompañan.
+  **Medido el 2026-09-04:** las lecturas SSR funcionan con **`auth_token` a secas** — sin
+  `aws-waf-token` y sin `client_id`. O sea que la sesión es tan estable como la de un token de API:
+  se siembra una vez y aguanta el año. El `aws-waf-token` solo importa si el WAF llega a plantar un
+  challenge, y entonces hace falta un navegador para acuñar uno nuevo.
 
 ## Instalación
 
@@ -57,7 +63,18 @@ Las **escrituras exigen `confirm:true`** (gate en el server) además de los guar
 
 ## Sesión caducada / bloqueo del WAF
 
-`status` da `token_valid:false`, o una lectura devuelve 403 → corre `node bin/skool-session.js login`. El `aws-waf-token` (~3 días) solo lo acuña un navegador real; `login` lo refresca y re-siembra `session.json`.
+`status` y la tool `skool_status` dicen **hasta qué día vale la sesión** (`sesionCaduca`,
+`diasRestantes`), leyendo el `exp` del JWT sin salir a la red, y avisan solos por debajo de 30 días.
+No hay que adivinar cuándo toca renovar.
+
+| Síntoma | Qué es | Qué hacer |
+|---|---|---|
+| `status` avisa de que quedan pocos días, o `token_valid:false` | El JWT llegó a su año | `login` (navegador headed, login manual) |
+| Una lectura devuelve **403** | El WAF plantó un challenge | `refresh` primero (headless, sin ventana); si sigue, `login` |
+| Redirect a `/login` en una ruta SSR | La sesión no vale para esa comunidad | `status` para confirmar, y `login` |
+
+`refresh` no abre ventana: relee el perfil persistente de `~/.skool-mcp/browser-profile`, que
+conserva la sesión entre reinicios. Solo hace falta `login` cuando ese perfil también ha caducado.
 
 ## Créditos
 

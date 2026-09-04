@@ -15,7 +15,7 @@ import { createInterface } from 'node:readline/promises';
 import { join } from 'node:path';
 import {
   SESSION_DIR, SESSION_FILE, DEFAULT_COMMUNITY,
-  loadSession, seedFromStorageState, seedFromCookieArray,
+  loadSession, seedFromStorageState, seedFromCookieArray, tokenExpiry,
 } from '../lib/session.js';
 import { getStatus } from '../lib/read.js';
 
@@ -87,8 +87,15 @@ async function main() {
       break;
     }
     case 'status': {
-      const { community, savedAt } = loadSession();
+      const { community, savedAt, cookies } = loadSession();
       console.log(`Sesión: ${SESSION_FILE} · comunidad ${community} · guardada ${savedAt || '?'}`);
+      const exp = tokenExpiry(cookies);
+      if (exp) {
+        const fecha = exp.expiresAt.toISOString().slice(0, 10);
+        if (exp.expired) console.error(`✗ El auth_token caducó el ${fecha}. Renueva con: skool-session.js login`);
+        else if (exp.daysLeft <= 30) console.warn(`⚠ El auth_token caduca el ${fecha} — quedan ${exp.daysLeft} días. Renueva con: skool-session.js login`);
+        else console.log(`  auth_token: válido hasta ${fecha} (${exp.daysLeft} días).`);
+      }
       // Validez real de sesión = SSR con `self` poblado (api2 tiene quirks de permiso por endpoint).
       const st = await getStatus(community);
       if (st.authenticated) {

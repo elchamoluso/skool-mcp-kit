@@ -8,7 +8,12 @@ An **MCP server** + Claude Code **skill** to operate and analyze your **Skool** 
 
 - **Reads (primary):** authenticated Next.js SSR routes `www.skool.com/_next/data/{buildId}/…json` (session cookies; `self` populated = authenticated). `buildId` is scraped live.
 - **api2.skool.com:** member search, a post's comments, public metadata, and the **writes** (`POST /posts`, `POST /comments`).
-- **Auth:** cookies `auth_token` (JWT, ~1yr) + `client_id` + `aws-waf-token` (~3 days, browser-minted). Stored in `~/.skool-mcp/session.json` (chmod 600), never committed.
+- **Auth:** Skool cookies in `~/.skool-mcp/session.json` (chmod 600), never committed. The one that
+  authenticates is **`auth_token`**, a JWT that **lasts a year** (its `exp` claim; measured
+  2026-09-04, exactly 365 days from login). **Measured the same day:** SSR reads work with
+  **`auth_token` alone** — no `aws-waf-token`, no `client_id`. The session is therefore as stable as
+  an API token: seed once, it holds for the year. The `aws-waf-token` only matters if the WAF raises
+  a challenge, and minting a new one needs a real browser.
 
 ## Install
 
@@ -30,7 +35,10 @@ Writes are gated in the server (`confirm:true`) plus the skill's guardrails: per
 
 ## Session expiry / WAF block
 
-If `status` reports `token_valid:false`, or a read returns 403, run `node bin/skool-session.js login` — a real browser re-mints a fresh `aws-waf-token` and re-seeds `session.json`.
+`status` and the `skool_status` tool report **how long the session is good for** (`sesionCaduca`,
+`diasRestantes`), read from the JWT's `exp` without touching the network, and warn below 30 days.
+On a 403, run `refresh` first (headless, no window); only if that fails run
+`node bin/skool-session.js login`, where a real browser re-mints the `aws-waf-token` and re-seeds.
 
 ## Credits
 
